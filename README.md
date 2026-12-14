@@ -2,7 +2,7 @@
 
 ## Overview
 
-A multi-tenant Retrieval-Augmented Generation (RAG) service for IT support, built as the technical assessment for CSPRO's Senior AI Developer / Open Source LLM Engineer position.
+A multi-tenant Retrieval-Augmented Generation (RAG) service for IT support, built as the technical assessment for Open Source LLM Engineer position.
 
 Each tenant (customer) ingests their own IT support documents — tickets, logs, and knowledge-base articles — and queries them through a natural-language interface backed by an open-weight LLM running locally via Ollama.
 
