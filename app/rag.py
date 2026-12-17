@@ -1,6 +1,6 @@
 import re
 import httpx
-import chromadb
+from chromadb.api import ClientAPI
 
 from app.config import settings
 from app.embeddings import get_embedding_model
@@ -71,7 +71,7 @@ def run_rag(
     question: str,
     tenant_id: str,
     top_k: int = 5,
-    chroma_client: chromadb.Client | None = None,
+    chroma_client: ClientAPI | None = None,
     http_client: httpx.Client | None = None,
 ) -> dict:
     emb_model = get_embedding_model()

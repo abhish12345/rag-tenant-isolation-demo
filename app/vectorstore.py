@@ -1,11 +1,12 @@
 import chromadb
+from chromadb.api import ClientAPI
 from chromadb.config import Settings as ChromaSettings
 from app.config import settings
 
-_client: chromadb.Client | None = None
+_client: ClientAPI | None = None
 
 
-def get_chroma_client(in_memory: bool = False) -> chromadb.Client:
+def get_chroma_client(in_memory: bool = False) -> ClientAPI:
     global _client
     if _client is None:
         if in_memory:
@@ -21,7 +22,7 @@ def reset_client():
     _client = None
 
 
-def get_tenant_collection(tenant_id: str, client: chromadb.Client | None = None) -> chromadb.Collection:
+def get_tenant_collection(tenant_id: str, client: ClientAPI | None = None) -> chromadb.Collection:
     c = client or get_chroma_client()
     collection_name = f"tenant_{tenant_id}"
     return c.get_or_create_collection(
@@ -34,7 +35,7 @@ def ingest_documents(
     tenant_id: str,
     documents: list[dict],
     embeddings: list[list[float]],
-    client: chromadb.Client | None = None,
+    client: ClientAPI | None = None,
 ):
     collection = get_tenant_collection(tenant_id, client)
     ids = [d["doc_id"] for d in documents]
@@ -50,7 +51,7 @@ def query_tenant(
     tenant_id: str,
     query_embedding: list[float],
     top_k: int = 5,
-    client: chromadb.Client | None = None,
+    client: ClientAPI | None = None,
 ) -> list[dict]:
     collection = get_tenant_collection(tenant_id, client)
     results = collection.query(
