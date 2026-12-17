@@ -1,12 +1,31 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.backends.legacy:build"
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
 
 [project]
-name = "cspro-rag-service"
+name = "rag-tenant-isolation-demo"
 version = "1.0.0"
 requires-python = ">=3.11"
-description = "Multi-tenant RAG service for IT support — CSPRO technical assessment"
+description = "Local multi-tenant IT support retrieval with FastAPI, ChromaDB and Ollama"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "fastapi>=0.115.12,<1", "uvicorn[standard]>=0.29,<1",
+    "pydantic>=2.10,<3", "pydantic-settings>=2.7,<3",
+    "python-dotenv>=1,<2", "httpx>=0.27,<0.29", "chromadb>=1.5.9,<2",
+    "sentence-transformers>=3,<4", "transformers>=4.47,<5", "torch>=2.9,<3",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8.2,<9", "pytest-asyncio>=0.23.6,<1", "respx>=0.21,<1"]
+finetune = [
+    "peft>=0.14,<0.16", "bitsandbytes>=0.45,<1", "datasets>=3.1,<4",
+    "accelerate>=1,<2", "rouge-score>=0.1.2,<1",
+]
+
+[tool.setuptools]
+packages = ["app"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

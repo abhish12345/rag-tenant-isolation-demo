@@ -75,3 +75,15 @@ desktop.ini
 
 # Workflow agent artifacts
 .agents/
+
+# Local credentials, private documents and generated artifacts
+.env.*
+!.env.example
+*.pem
+*.key
+*.sqlite*
+data/*
+!data/synthetic/
+secrets/
+runs/
+outputs/

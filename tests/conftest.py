@@ -15,6 +15,8 @@ def reset_chroma():
     """Reset the in-memory client before each test."""
     global _test_chroma_client
     _test_chroma_client = chromadb.Client()
+    for collection in _test_chroma_client.list_collections():
+        _test_chroma_client.delete_collection(collection.name)
     vs._client = _test_chroma_client
     yield
     vs._client = None
@@ -27,12 +29,15 @@ def chroma_client():
 def client(monkeypatch):
     """TestClient with in-memory ChromaDB."""
     monkeypatch.setattr(cfg.settings, "chroma_in_memory", True)
+    monkeypatch.setattr(cfg.settings, "tenant_api_keys", {
+        "tenant_alpha": ALPHA_KEY, "tenant_beta": BETA_KEY, "tenant_test": TEST_KEY,
+    })
     # Ensure vectorstore uses the test client
     vs._client = _test_chroma_client
     from app.main import app
     return TestClient(app)
 
-# API keys from app/auth.py
+# Public fixtures only. The application has no built-in credentials.
 ALPHA_KEY = "alpha-key-00000000000000000000000000000001"
 BETA_KEY = "beta-key-00000000000000000000000000000001"
 TEST_KEY = "test-key-00000000000000000000000000000001"

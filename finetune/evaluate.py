@@ -12,7 +12,7 @@ from pathlib import Path
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
 from peft import PeftModel
-import evaluate as hf_evaluate
+from rouge_score.rouge_scorer import RougeScorer
 
 BASE_MODEL = "microsoft/phi-2"
 ADAPTED_DIR = Path(__file__).parent / "checkpoints" / "phi2-qlora"
@@ -25,7 +25,7 @@ CATEGORY_KEYWORDS = [
 ]
 
 def load_jsonl(path: Path) -> list[dict]:
-    with open(path) as f:
+    with open(path, encoding="utf-8-sig") as f:
         return [json.loads(line) for line in f if line.strip()]
 
 def format_prompt(example: dict) -> str:
@@ -56,16 +56,16 @@ def keyword_accuracy(predictions: list[str], references: list[str]) -> float:
     return correct / len(predictions) if predictions else 0.0
 
 def evaluate_model(model, tokenizer, examples: list[dict]) -> dict:
-    rouge = hf_evaluate.load("rouge")
+    rouge = RougeScorer(["rougeL"], use_stemmer=False)
     predictions, references = [], []
     for ex in examples:
         prompt = format_prompt(ex)
         pred = generate(model, tokenizer, prompt)
         predictions.append(pred)
         references.append(ex["output"])
-    rouge_scores = rouge.compute(predictions=predictions, references=references)
+    scores = [rouge.score(ref, pred)["rougeL"].fmeasure for ref, pred in zip(references, predictions)]
     return {
-        "rouge_l": round(rouge_scores["rougeL"], 4),
+        "rouge_l": round(sum(scores) / len(scores), 4),
         "keyword_accuracy": round(keyword_accuracy(predictions, references), 4),
         "n_examples": len(examples),
     }
@@ -77,12 +77,12 @@ def main():
         bnb_4bit_compute_dtype=torch.bfloat16,
     )
     examples = load_jsonl(EVAL_FILE)
-    tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL, trust_remote_code=True)
+    tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL)
     tokenizer.pad_token = tokenizer.eos_token
 
     print("Loading base model ...")
     base_model = AutoModelForCausalLM.from_pretrained(
-        BASE_MODEL, quantization_config=bnb_config, device_map="auto", trust_remote_code=True
+        BASE_MODEL, quantization_config=bnb_config, device_map="auto"
     )
     print("Evaluating base model ...")
     base_results = evaluate_model(base_model, tokenizer, examples)
@@ -93,7 +93,7 @@ def main():
     if ADAPTED_DIR.exists():
         print("Loading adapted model ...")
         adapted_model = AutoModelForCausalLM.from_pretrained(
-            BASE_MODEL, quantization_config=bnb_config, device_map="auto", trust_remote_code=True
+            BASE_MODEL, quantization_config=bnb_config, device_map="auto"
         )
         adapted_model = PeftModel.from_pretrained(adapted_model, str(ADAPTED_DIR))
         print("Evaluating adapted model ...")

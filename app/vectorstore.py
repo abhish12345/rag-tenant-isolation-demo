@@ -39,7 +39,7 @@ def ingest_documents(
     collection = get_tenant_collection(tenant_id, client)
     ids = [d["doc_id"] for d in documents]
     metadatas = [
-        {"tenant_id": tenant_id, "doc_type": d["doc_type"], "title": d["title"], **d.get("metadata", {})}
+        {**d.get("metadata", {}), "tenant_id": tenant_id, "doc_type": d["doc_type"], "title": d["title"]}
         for d in documents
     ]
     contents = [d["content"] for d in documents]

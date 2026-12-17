@@ -44,15 +44,12 @@ def test_health_returns_200(client):
 # ---------------------------------------------------------------------------
 
 def test_ingest_no_api_key_returns_401(client):
-    # FastAPI returns 422 when a required Header field is absent (Pydantic validation
-    # fires before the dependency runs).  The app does not reach auth logic, so we
-    # accept either 401 or 422 as "unauthenticated / rejected".
     payload = {
         "tenant_id": "tenant_alpha",
         "documents": ALPHA_DOCS,
     }
     resp = client.post("/ingest", json=payload)
-    assert resp.status_code in (401, 422)
+    assert resp.status_code == 401
 
 
 def test_ingest_bad_api_key_returns_401(client):

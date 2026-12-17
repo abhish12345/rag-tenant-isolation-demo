@@ -28,7 +28,7 @@ TRAIN_FILE = Path(__file__).parent / "dataset_train.jsonl"
 OUTPUT_DIR = Path(__file__).parent / "checkpoints" / "phi2-qlora"
 
 def load_jsonl(path: Path) -> list[dict]:
-    with open(path) as f:
+    with open(path, encoding="utf-8-sig") as f:
         return [json.loads(line) for line in f if line.strip()]
 
 def format_example(example: dict) -> str:
@@ -50,7 +50,7 @@ def main():
     )
 
     # --- Load model ---
-    tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL, trust_remote_code=True)
+    tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL)
     tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "right"
 
@@ -58,7 +58,6 @@ def main():
         BASE_MODEL,
         quantization_config=bnb_config,
         device_map="auto",
-        trust_remote_code=True,
     )
     model = prepare_model_for_kbit_training(model)
 

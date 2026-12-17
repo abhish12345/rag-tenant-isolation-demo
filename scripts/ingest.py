@@ -7,7 +7,6 @@ Usage:
 """
 import json
 import sys
-import os
 from pathlib import Path
 
 # Allow running from project root
@@ -20,11 +19,11 @@ from app.vectorstore import get_chroma_client, ingest_documents
 DATA_DIR = Path(__file__).parent.parent / "data" / "synthetic"
 
 def load_tenant_file(path: Path) -> list[dict]:
-    with open(path) as f:
+    with open(path, encoding="utf-8-sig") as f:
         return json.load(f)
 
 def main():
-    in_memory = os.environ.get("CHROMA_IN_MEMORY", "").lower() in ("true", "1", "yes")
+    in_memory = settings.chroma_in_memory
     client = get_chroma_client(in_memory=in_memory)
     emb_model = get_embedding_model()
 
